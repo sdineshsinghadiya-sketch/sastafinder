@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SastaFinder - Official Smart Deal Engine</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b132b 0%, #1c2541 50%, #3a506b 100%);
+            --panel-bg: rgba(30, 41, 59, 0.75);
+            --primary-orange: #FF9900;
+            --accent-cyan: #00ffcc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            padding: 0;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- New Professional Navigation Bar --- */
+        .navbar {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--primary-orange);
+            text-decoration: none;
+            background: linear-gradient(45deg, #FF9900, #ff5e62);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+        }
+        .nav-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #fff;
+            background: rgba(255, 153, 0, 0.2);
+        }
+
+        /* Master Web Page Wrapper */
+        .web-content {
+            max-width: 760px;
+            width: 90%;
+            margin: 40px auto;
+            flex-grow: 1;
+        }
+
+        /* Dynamic Pages Styling */
+        .page-section {
+            display: none;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 45px 35px;
+            border-radius: 32px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.12);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        /* Home Page Elements */
+        .hero-area { text-align: center; margin-bottom: 40px; }
+        .hero-area h1 { font-size: 38px; margin: 0; color: #fff; font-weight: 800; }
+        .hero-area p { color: #cbd5e1; font-size: 16px; margin-top: 10px; }
+
+        /* Search Engine Area */
+        .search-container {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 50px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 35px;
+            border: 2px solid rgba(255,255,255,0.15);
+            transition: 0.3s;
+        }
+        .search-container:focus-within {
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 20px rgba(255, 153, 0, 0.3);
+        }
+        .search-input {
+            border: none; background: transparent; outline: none; color: #fff;
+            padding: 14px 20px; font-size: 17px; flex-grow: 1;
+        }
+        .search-input::placeholder { color: #64748b; }
+        .search-btn {
+            background: linear-gradient(45deg, #FF9900, #ff7700); border: none; color: #111; font-weight: bold;
+            padding: 14px 35px; border-radius: 50px; cursor: pointer; font-size: 16px;
+            box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
+        }
+
+        /* Product Output Card */
+        .product-card {
+            display: none;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            margin-bottom: 25px;
+        }
+        .card-header-flex {
+            display: flex; align-items: center; gap: 25px;
+            border-bottom: 2px solid rgba(255,255,255,0.08); padding-bottom: 20px; margin-bottom: 25px;
+        }
+        .product-image-box {
+            width: 90px; height: 90px; background: rgba(255,255,255,0.05);
+            border-radius: 20px; display: flex; justify-content: center; align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .product-info-text { text-align: left; }
+        .product-info-text h2 { font-size: 26px; margin: 0; color: var(--primary-orange); text-transform: capitalize; }
+        
+        /* Store Layout */
+        .store-grid { display: flex; flex-direction: column; gap: 14px; }
+        .store-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.03); padding: 16px 24px; border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06); transition: 0.2s;
+        }
+        .store-row:hover { background: rgba(255,255,255,0.07); transform: translateX(4px); }
+        .brand-meta { font-size: 18px; font-weight: 700; }
+        .price-status { font-size: 14px; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 6px 14px; border-radius: 30px; }
+        .buy-btn {
+            background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%); color: white;
+            text-decoration: none; padding: 10px 24px; border-radius: 10px; font-weight: bold;
+        }
+
+        /* Section Layouts (About & Contact Pages) */
+        .section-header {
+            color: var(--primary-orange);
+            font-size: 28px;
+            margin-top: 0;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 12px;
+            text-align: left;
+        }
+        .section-body {
+            font-size: 16px;
+            color: #cbd5e1;
+            line-height: 1.7;
+            text-align: left;
+        }
+        
+        /* Contact Form */
+        .contact-form {
+            display: flex; flex-direction: column; gap: 15px; margin-top: 20px;
+        }
+        .form-input, .form-textarea {
+            background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15);
+            padding: 12px 18px; border-radius: 10px; color: #fff; font-size: 15px; outline: none;
+        }
+        .form-input:focus, .form-textarea:focus { border-color: var(--primary-orange); }
+        .submit-btn {
+            background: var(--primary-orange); color: #111; font-weight: bold;
+            padding: 14px; border-radius: 10px; border: none; cursor: pointer; font-size: 16px;
+        }
+
+        .footer {
+            width: 100%; text-align: center; padding: 25px 0; font-size: 13px; color: #64748b;
+            border-top: 1px solid rgba(255,255,255,0.05); background: rgba(15, 23, 42, 0.4); margin-top: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a onclick="switchPage('home')" class="nav-logo">🔍 SastaFinder Hub</a>
+            <div class="nav-menu">
+                <a id="link-home" onclick="switchPage('home')" class="nav-link active">Home</a>
+                <a id="link-about" onclick="switchPage('about')" class="nav-link">About Us</a>
+                <a id="link-contact" onclick="switchPage('contact')" class="nav-link">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="web-content">
+
+        <div id="page-home" class="page-section active">
+            <div class="hero-area">
+                <h1>Find The Best Dynamic Deals</h1>
+                <p>India's Premium Multi-Store Real-Time Direct Scanner</p>
+            </div>
+
+            <div class="search-container">
+                <input type="text" id="prodSearch" class="search-input" placeholder="Apne pasand ka product search karein (e.g. Mobile, Shoes)...">
+                <button onclick="findProductWithVisual()" class="search-btn">Scan Market</button>
+            </div>
+
+            <div id="productCard" class="product-card">
+                <div class="card-header-flex">
+                    <div class="product-image-box">
+                        <span id="imagePlaceholder" style="font-size: 44px;">📦</span>
+                    </div>
+                    <div class="product-info-text">
+                        <h2 id="cardTitle">Product Name</h2>
+                        <p>⚡ Direct Verified Search Tracking Active</p>
+                    </div>
+                </div>
+                
+                <div class="store-grid">
+                    <div class="store-row">
+                        <span class="brand-meta" style="color: #FF9900;">🛒 Amazon India</span>
+                        <span class="price-status">🔍 Live Page Ready</span>
+                        <a href="#" id="dealAmz" target="_blank" class="buy-btn">Check Price</a>
+                    </div>
+                    <div class="store-row">
+                        <span class="brand-meta" style="color: #38bdf8;">🛍️ Flipkart Mall</span>
+                        <span class="price-status">🔍 Live Page Ready</span>
+                        <a href="#" id="dealFkp" target="_blank" class="buy-btn">Check Price</a>
+                    </div>
+                    <div class="store-row">
+                        <span class="brand-meta" style="color: #ff4081;">👚 Meesho Store</span>
+                        <span class="price-status">🔍 Live Page Ready</span>
+                        <a href="#" id="dealMsh" target="_blank" class="buy-btn">Check Price</a>
+                    </div>
+                    <div class="store-row">
+                        <span class="brand-meta" style="color: #ec008c;">👗 Myntra Fashion</span>
+                        <span class="price-status">🔍 Live Page Ready</span>
+                        <a href="#" id="dealMyn" target="_blank" class="buy-btn">Check Price</a>
+                    </div>
+                    <div class="store-row">
+                        <span class="brand-meta" style="color: #cbd5e1;">👓 Ajio Premium</span>
+                        <span class="price-status">🔍 Live Page Ready</span>
+                        <a href="#" id="dealAji" target="_blank" class="buy-btn">Check Price</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-about" class="page-section">
+            <h2 class="section-header">About SastaFinder</h2>
+            <div class="section-body">
+                <p>Welcome to <strong>SastaFinder Hub</strong>! Hum ek advanced tech-backed product tracking platform hain jiska maksad online shopping ko aasan, transparent, aur sasta banana hai.</p>
+                <p>Online market mein hazaaron products aur unki alag-alag prices hoti hain. SastaFinder aapko ek aisi central dashboard facility deta hai jahan aap apna product enter karke bina kisi link generation error ke seedhe India ki top e-commerce sites (Amazon, Flipkart, Meesho, Myntra, Ajio) ke optimized landing query pages par pahunch sakte hain. Isse aap real-time mein bina kisi fraud ke sahi keemat dekh kar smart shopping kar sakte hain.</p>
+            </div>
+        </div>
+
+        <div id="page-contact" class="page-section">
+            <h2 class="section-header">Contact Us</h2>
+            <div class="section-body">
+                <p>Agar aapke paas koi feedback, business inquiry ya suggestion hai, toh aap niche diye gaye form ke zariye humse direct sampark kar sakte hain. Hamari team jald se jald aapse connect karegi.</p>
+                
+                <form class="contact-form" onsubmit="event.preventDefault(); alert('Thank you! Aapka message successfully receive ho gaya hai.');">
+                    <input type="text" class="form-input" placeholder="Aapka Naam" required>
+                    <input type="email" class="form-input" placeholder="Aapka Email Address" required>
+                    <textarea class="form-textarea" rows="5" placeholder="Aapka Message yahan likhein..." required></textarea>
+                    <button type="submit" class="submit-btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        © 2026 SastaFinder Network Hub. All Rights Reserved. Developed & Maintained by Dinesh.
+    </footer>
+
+    <script>
+        // --- 1. DYNAMIC PAGE SWITCHING ENGINE ---
+        function switchPage(pageId) {
+            // Saare sections ko hide karo
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Saare nav links se active class hatao
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Selected page aur navigation ko active karo
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('link-' + pageId).classList.add('active');
+            
+            // Screen scroll to top smoothly
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // --- 2. CORE SEARCH AND LINK ROUTING SYSTEM ---
+        function findProductWithVisual() {
+            var query = document.getElementById('prodSearch').value.trim();
+            
+            if(query !== "") {
+                document.getElementById('cardTitle').innerText = query;
+                var lowerQuery = query.toLowerCase();
+                var iconBox = document.getElementById('imagePlaceholder');
+                
+                // Smart Category Icon Switcher
+                if(lowerQuery.includes("phone") || lowerQuery.includes("mobile")) {
+                    iconBox.innerText = "📱";
+                } else if(lowerQuery.includes("watch") || lowerQuery.includes("smartwatch")) {
+                    iconBox.innerText = "⌚";
+                } else if(lowerQuery.includes("shoe") || lowerQuery.includes("shoes") || lowerQuery.includes("sneaker")) {
+                    iconBox.innerText = "👟";
+                } else if(lowerQuery.includes("tshirt") || lowerQuery.includes("shirt") || lowerQuery.includes("cloth") || lowerQuery.includes("jeans")) {
+                    iconBox.innerText = "👕";
+                } else if(lowerQuery.includes("laptop") || lowerQuery.includes("computer")) {
+                    iconBox.innerText = "💻";
+                } else {
+                    iconBox.innerText = "📦";
+                }
+                
+                var encoded = encodeURIComponent(query);
+                
+                // Direct Query Delivery Paths
+                document.getElementById('dealAmz').href = "https://www.amazon.in/s?k=" + encoded + "&tag=dinesh6394-21";
+                document.getElementById('dealFkp').href = "https://www.flipkart.com/search?q=" + encoded;
+                document.getElementById('dealMsh').href = "https://www.meesho.com/search?q=" + encoded;
+                document.getElementById('dealMyn').href = "https://www.myntra.com/" + encoded;
+                document.getElementById('dealAji').href = "https://www.ajio.com/search/?text=" + encoded;
+
+                // Active display layout card
+                document.getElementById('productCard').style.display = "block";
+            } else {
+                alert("Kripya search box mein product ka naam enter karein!");
+            }
+        }
+    </script>
+</body>
+</html>
